@@ -1,5 +1,6 @@
 package com.noahgeerts.progress.service;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 import com.noahgeerts.progress.domain.Exercise.Exercise;
 import com.noahgeerts.progress.domain.PerformedExercise.CreatePerformedExerciseDto;
 import com.noahgeerts.progress.domain.PerformedExercise.PerformedExercise;
+import com.noahgeerts.progress.domain.PerformedExercise.PerformedExerciseInstanceDto;
 import com.noahgeerts.progress.domain.PerformedExercise.PerformedExerciseResponseDto;
 import com.noahgeerts.progress.domain.PerformedExercise.UpdatePerformedExerciseDto;
 import com.noahgeerts.progress.domain.Session.Session;
@@ -36,6 +38,17 @@ public class PerformedExerciseService {
     this.sessionRepo = sessionRepo;
     this.exerciseRepo = exerciseRepo;
     this.mapper = mapper;
+  }
+
+  public List<PerformedExerciseInstanceDto> findRecentInstances(String uid, UUID performedExerciseId) {
+	// Check if it exists
+	Optional<PerformedExercise> existingPE = peRepo.findByIdAndUid(performedExerciseId, uid);
+	if (existingPE.isEmpty())
+		throw new ResourceNotFoundException("The user does not have a performed exercise with the id provided");
+	
+	// Query recent instance if so
+	PerformedExercise mostRecent = existingPE.get();
+	return peRepo.findRecentInstancesInclusive(mostRecent.getExercise().getId(), mostRecent.getPosition(), mostRecent.getSession().getDate());
   }
 
   public PerformedExerciseResponseDto createPerformedExercise(String uid, CreatePerformedExerciseDto dto) {

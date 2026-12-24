@@ -2,6 +2,7 @@ package com.noahgeerts.progress.service;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -24,6 +25,7 @@ import org.springframework.http.HttpStatus;
 import com.noahgeerts.progress.domain.Exercise.Exercise;
 import com.noahgeerts.progress.domain.PerformedExercise.CreatePerformedExerciseDto;
 import com.noahgeerts.progress.domain.PerformedExercise.PerformedExercise;
+import com.noahgeerts.progress.domain.PerformedExercise.PerformedExerciseInstanceDto;
 import com.noahgeerts.progress.domain.PerformedExercise.PerformedExerciseResponseDto;
 import com.noahgeerts.progress.domain.PerformedExercise.UpdatePerformedExerciseDto;
 import com.noahgeerts.progress.domain.Session.Session;
@@ -350,4 +352,36 @@ public class PerformedExerciseServiceTests {
             verify(peRepo).delete(createTestPerformedExercise());
         }
     }
+
+	@Nested
+	class findRecentInstances {
+		
+		@Test
+		public void shouldThrowNotFound_WhenPEDoesNotExist() {
+			// Arrange (peRepo doesnt find the existing PE)
+            when(peRepo.findByIdAndUid(TEST_PERFORMED_EXERCISE_ID, TEST_UID)).thenReturn(Optional.empty());
+
+            // Act & Assert
+            assertThatThrownBy(() -> underTest.findRecentInstances(TEST_UID, TEST_PERFORMED_EXERCISE_ID))
+                    .isInstanceOf(ResourceNotFoundException.class);
+		}
+
+		@Test
+		public void shouldReturnResults_WhenPEExists() {
+			// Arrange (peRepo doesnt find the existing PE)
+			List<PerformedExerciseInstanceDto> expected = List.of(PerformedExerciseInstanceDto.builder()
+				.performedExerciseId(TEST_PERFORMED_EXERCISE_ID).sessionDate(TEST_SESSION_DATE).build());
+            when(peRepo.findByIdAndUid(TEST_PERFORMED_EXERCISE_ID, TEST_UID)).thenReturn(Optional.of(createTestPerformedExercise()));
+			when(peRepo.findRecentInstancesInclusive(TEST_EXERCISE_ID, TEST_PE_POSITION, TEST_SESSION_DATE)).thenReturn(expected);
+
+            // Act
+			List<PerformedExerciseInstanceDto> result = underTest.findRecentInstances(TEST_UID, TEST_PERFORMED_EXERCISE_ID);
+
+			// Assert
+			assertThat(result).zipSatisfy(expected, (r, e) -> {
+				assertThat(r.getPerformedExerciseId()).isEqualTo(e.getPerformedExerciseId());
+				assertThat(r.getSessionDate()).isEqualTo(e.getSessionDate());
+			});
+		}
+	}
 }
