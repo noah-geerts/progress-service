@@ -1,7 +1,10 @@
 package com.noahgeerts.progress.domain.Exercise;
 
+import java.util.UUID;
+
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,5 +17,8 @@ import lombok.NoArgsConstructor;
 public class ExerciseRequestDto {
   @NotNull
   @NotEmpty
+  @Pattern(regexp = "(?Us)(?!\\s).*(?<!\\s)", message = "Name must not start or end with whitespace")
   private String name;
+
+  private UUID muscleGroupId;
 }

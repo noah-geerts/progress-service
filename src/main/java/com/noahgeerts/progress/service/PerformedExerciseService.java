@@ -105,7 +105,7 @@ public class PerformedExerciseService {
       throw new ResourceNotFoundException(
               "The given id does not correspond to a valid PerformedExercise for this user");
 
-            // Check if the new exercise id is valid
+    // Check if the new exercise id is valid
     Optional<Exercise> newExercise = exerciseRepo.findByIdAndUid(dto.getExerciseId(), uid);
     if (newExercise.isEmpty())
       throw new UnprocessableEntityException("The provided exercise id does not correspond to a valid Exercise for this user");
