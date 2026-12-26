@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet author="noahg" id="add-muscle-groups">
+        <createTable tableName="muscle_group">
+            <column name="id" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="muscle_group_pkey"/>
+            </column>
+            <column name="uid" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="muscle_group" columnNames="uid, name"
+                             constraintName="muscle_group_uid_name_key"/>
+    </changeSet>
+
+    <changeSet author="noahg" id="add-exercise-muscle-group">
+        <addColumn tableName="exercise">
+            <column name="muscle_group_id" type="UUID"/>
+        </addColumn>
+        <addForeignKeyConstraint baseTableName="exercise" baseColumnNames="muscle_group_id"
+                                 referencedTableName="muscle_group" referencedColumnNames="id"
+                                 constraintName="exercise_muscle_group_id_fkey" onDelete="RESTRICT"/>
+    </changeSet>
+</databaseChangeLog>
