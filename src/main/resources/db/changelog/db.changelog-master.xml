@@ -10,5 +10,6 @@
         <include file="db/changelog/db.changelog-1.0-initialize-db.xml"/>
         <include file="db/changelog/db.changelog-2.0-swap-to-uuid.xml"/>
         <include file="db/changelog/db.changelog-2.1-add-muscle-groups.xml"/>
+        <include file="db/changelog/db.changelog-2.2-exercise-name-constraints.xml"/>
 
 </databaseChangeLog>

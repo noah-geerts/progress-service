@@ -28,7 +28,7 @@ public class Exercise {
   @Column(name = "id", nullable = false)
   private UUID id;
 
-  @Column(nullable = false)  //TODO: add max length 50
+  @Column(nullable = false, length = 50)
   private String name;
   @Column(nullable = false)
   private String uid;
