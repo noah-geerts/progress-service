@@ -4,7 +4,7 @@ This is a configuration of [cube](https://cube.dev/) for progress. Cube provides
 This cube configuration is intended to connect to the **same** database as the service once the schema has been initialized.
 - Set up your env file (see [Environment variables](#environment-variables))
 - Build with `docker build -t cube:latest .`
-- Run with `docker run --env-file .env.local -p 8055:8055 --name cube cube:latest`
+- Run with `docker run --env-file .env.local -p 4000:4000 --name cube cube:latest`
 ### Environment variables
 ```env
 # DB connection. All these defaults are for the local DB spun up by docker compose in the service
