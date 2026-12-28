@@ -1,0 +1,108 @@
+cubes:
+  - name: session
+    sql_table: public.session
+    access_policy:
+      - group: owner
+        row_level:
+          filters:
+            - member: uid
+              operator: equals
+              values: ["{ securityContext.sub }"]
+    dimensions:
+      - { name: id, sql: id, type: string, primary_key: true, public: true }
+      - { name: uid, sql: uid, type: string, public: false }
+      - { name: name, sql: name, type: string }
+      - { name: date, sql: date, type: time }
+    measures:
+      - { name: count, type: count }
+
+  - name: muscle_group
+    sql_table: public.muscle_group
+    access_policy:
+      - group: owner
+        row_level:
+          filters:
+            # A null primary key only occurs on the unmatched side of a left join.
+            - or:
+                - member: uid
+                  operator: equals
+                  values: ["{ securityContext.sub }"]
+                - member: id
+                  operator: notSet
+    dimensions:
+      - { name: id, sql: id, type: string, primary_key: true, public: true }
+      - { name: uid, sql: uid, type: string, public: false }
+      - { name: name, sql: name, type: string }
+      - { name: created_at, sql: created_at, type: time }
+      - { name: updated_at, sql: updated_at, type: time }
+    measures:
+      - { name: count, type: count }
+
+  - name: exercise
+    sql_table: public.exercise
+    access_policy:
+      - group: owner
+        row_level:
+          filters:
+            - member: uid
+              operator: equals
+              values: ["{ securityContext.sub }"]
+    joins:
+      - name: muscle_group
+        relationship: many_to_one
+        sql: >
+          {CUBE}.muscle_group_id = {muscle_group}.id
+    dimensions:
+      - { name: id, sql: id, type: string, primary_key: true, public: true }
+      - { name: uid, sql: uid, type: string, public: false }
+      - { name: name, sql: name, type: string }
+    measures:
+      - { name: count, type: count }
+
+  - name: performed_exercise
+    sql_table: public.performed_exercise
+    access_policy:
+      - group: owner
+        row_level:
+          filters:
+            - member: uid
+              operator: equals
+              values: ["{ securityContext.sub }"]
+    joins:
+      - name: session
+        relationship: many_to_one
+        sql: >
+          {CUBE}.session_id = {session}.id
+      - name: exercise
+        relationship: many_to_one
+        sql: >
+          {CUBE}.exercise_id = {exercise}.id
+    dimensions:
+      - { name: id, sql: id, type: string, primary_key: true, public: true }
+      - { name: uid, sql: uid, type: string, public: false }
+      - { name: position, sql: position, type: number }
+    measures:
+      - { name: count, type: count }
+
+  - name: performed_set
+    sql_table: public.performed_set
+    access_policy:
+      - group: owner
+        row_level:
+          filters:
+            - member: uid
+              operator: equals
+              values: ["{ securityContext.sub }"]
+    joins:
+      - name: performed_exercise
+        relationship: many_to_one
+        sql: >
+          {CUBE}.performed_exercise_id = {performed_exercise}.id
+    dimensions:
+      - { name: id, sql: id, type: string, primary_key: true, public: true }
+      - { name: uid, sql: uid, type: string, public: false }
+      - { name: position, sql: position, type: number }
+      - { name: reps, sql: reps, type: number }
+      - { name: weight, sql: weight, type: number }
+    measures:
+      - { name: count, type: count }
