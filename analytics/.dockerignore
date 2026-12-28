@@ -1,4 +1,4 @@
 *
 !cube.js
-!model/
-!model/**
+!cubes/
+!cubes/**

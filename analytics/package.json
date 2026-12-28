@@ -1,0 +1,13 @@
+{
+  "name": "progress-analytics",
+  "private": true,
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node --test tests/integration.mjs"
+  },
+  "devDependencies": {
+    "jose": "^6.1.0",
+    "pg": "^8.16.3",
+    "testcontainers": "^11.7.0"
+  }
+}

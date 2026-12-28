@@ -26,3 +26,22 @@ CUBEJS_JWT_AUDIENCE=
 CUBEJS_DEV_MODE=true
 PORT=8055
 ```
+
+## Integration tests
+
+With Node.js 24+ and Docker running, from `analytics/` run:
+
+```sh
+npm ci
+npm test
+```
+
+The suite builds the [Cube image](./Dockerfile) from [cubes/](./cubes/), starts
+PostgreSQL 16, applies the [service changelogs](../service/src/main/resources/db/changelog/)
+with Liquibase 4.31.1, and loads [read-only test data](./tests/seed.sql) once.
+It generates temporary signing keys and serves the public key locally. No `.env`
+file, running service, development database, or external identity provider is needed.
+
+The tests exercise JWT validation, private dimensions, per-user cache isolation,
+and joins across sessions, sets, exercises and optional muscle groups. Cube runs
+with development mode disabled. The suite tears down its resources after the run.
