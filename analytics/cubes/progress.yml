@@ -106,3 +106,4 @@ cubes:
       - { name: weight, sql: weight, type: number }
     measures:
       - { name: count, type: count }
+      - { name: projected_max, type: max, sql: "weight * POWER(reps, 0.1)"}
